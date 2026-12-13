@@ -1,12 +1,30 @@
-﻿using FinanceCore;
-Console.OutputEncoding = System.Text.Encoding.UTF8;
+﻿using System;
+using FinanceCore;
 
-var myStock = new Stock("SBER", "Сбербанк", "Банки");
-myStock.Quantity = 10;
-myStock.PurchasePrice = 250;
-myStock.CurrentPrice = 300;
-myStock.PurchaseDate = new DateTime(2024, 1, 15);
+namespace FinanceTest
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-Console.WriteLine($"Актив: {myStock.GetInfo()}");
-Console.WriteLine($"Общая стоимость: {myStock.TotalValue} руб.");
-Console.WriteLine($"Прибыль: {myStock.TotalValue - (myStock.PurchasePrice * myStock.Quantity)} руб.");
+            var myPortfolio = new Portfolio();
+
+            myPortfolio.PortfolioChanged += (sender, e) =>
+            {
+                Console.WriteLine($"[СОБЫТИЕ] Сумма изменилась: {myPortfolio.TotalValue} руб.");
+            };
+
+            var sber = new Stock("SBER", "Сбербанк", "Банки") { Quantity = 10, CurrentPrice = 300 };
+            var gazprom = new Stock("GAZP", "Газпром", "Нефтегаз") { Quantity = 20, CurrentPrice = 150 };
+
+            Console.WriteLine("Добавляем активы...");
+            myPortfolio.AddAsset(sber);
+            myPortfolio.AddAsset(gazprom);
+
+            Console.WriteLine($"Общая стоимость: {myPortfolio.TotalValue} руб.");
+            Console.ReadKey();
+        }
+    }
+}

@@ -1,24 +1,32 @@
-﻿namespace FinanceApp
+﻿using FinanceCore;
+
+namespace FinanceApp;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    private readonly Portfolio _myPortfolio = new Portfolio();
+
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
+        _myPortfolio.PortfolioChanged += (s, e) => UpdateUI();
+        LoadTestData();
+    }
 
-        public MainPage()
+    private void LoadTestData()
+    {
+        var sber = new Stock("SBER", "Сбербанк", "Банки")
         {
-            InitializeComponent();
-        }
+            Quantity = 100,
+            PurchasePrice = 250,
+            CurrentPrice = 310
+        };
 
-        private void OnCounterClicked(object? sender, EventArgs e)
-        {
-            count++;
+        _myPortfolio.AddAsset(sber);
+    }
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
-        }
+    private void UpdateUI()
+    {
+        TotalCapitalLabel.Text = $"{_myPortfolio.TotalValue:N2} ₽";
     }
 }
