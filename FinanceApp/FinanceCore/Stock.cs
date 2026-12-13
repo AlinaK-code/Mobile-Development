@@ -1,0 +1,12 @@
+﻿namespace FinanceCore
+{
+    public class Stock : AssetBase
+    {
+        public string Sector { get; set; } // Сектор экономики (например, технологии, медицина)
+
+        public Stock(string ticker, string name, string sector) : base(ticker, name)
+        {
+            Sector = sector;
+        }
+    }
+}

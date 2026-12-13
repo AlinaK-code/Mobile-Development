@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="FinanceApp/FinanceApp.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="FinanceCore/FinanceCore.csproj" />
+  <Project Path="FinanceTest/FinanceTest.csproj" />
+</Solution>
