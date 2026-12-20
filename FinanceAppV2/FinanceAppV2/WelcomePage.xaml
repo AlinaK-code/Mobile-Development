@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FinanceAppV2.WelcomePage"
+             BackgroundColor="#2E3B4E"
+             Shell.NavBarIsVisible="False">
+
+    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="20">
+        <Label Text="Здравствуйте," 
+               TextColor="#A0AAB8" 
+               FontSize="24" 
+               HorizontalOptions="Center" />
+        <Label Text="Алина!" 
+               TextColor="White" 
+               FontSize="48" 
+               FontAttributes="Bold" 
+               HorizontalOptions="Center" />
+
+        <ActivityIndicator IsRunning="True" Color="#4CAF50" HeightRequest="50" />
+    </VerticalStackLayout>
+</ContentPage>

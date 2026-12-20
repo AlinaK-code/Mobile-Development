@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.IO;
 
 namespace FinanceCore
 {
@@ -24,6 +26,28 @@ namespace FinanceCore
             if (assetToRemove != null)
             {
                 _assets.Remove(assetToRemove);
+                OnPortfolioChanged();
+            }
+        }
+
+        public void SaveToFile(string filePath)
+        {
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            var json = JsonSerializer.Serialize(_assets, options);
+            File.WriteAllText(filePath, json);
+        }
+
+        public void LoadFromFile(string filePath)
+        {
+            if (!File.Exists(filePath)) return;
+
+            var json = File.ReadAllText(filePath);
+            var loadedAssets = JsonSerializer.Deserialize<List<AssetBase>>(json);
+
+            if (loadedAssets != null)
+            {
+                _assets.Clear();
+                _assets.AddRange(loadedAssets);
                 OnPortfolioChanged();
             }
         }

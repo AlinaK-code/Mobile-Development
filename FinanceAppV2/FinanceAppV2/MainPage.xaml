@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FinanceAppV2.MainPage"
+             BackgroundColor="#F5F6F8"
+             Title="Главная">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+
+                <Border Grid.Column="0"
+                    StrokeShape="RoundRectangle 15"
+                    StrokeThickness="0"
+                    BackgroundColor="#2E3B4E"
+                    Padding="20">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCapitalTapped" />
+                                </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Ваш капитал"
+                           TextColor="#A0AAB8"
+                           FontSize="14" />
+                                <Label x:Name="TotalCapitalLabel"
+                           Text="0.00 ₽"
+                           TextColor="White"
+                           FontSize="28"
+                           FontAttributes="Bold" />
+                                <Label Text="Нажмите для смены валюты"
+                           TextColor="#6C7A89"
+                           FontSize="10" />
+                            </VerticalStackLayout>              
+                </Border>
+
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 15"
+                        StrokeThickness="0"
+                        BackgroundColor="#3A4A5E"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Официальные курсы"
+                               TextColor="#A0AAB8"
+                               FontSize="14" />
+                        <Label x:Name="UsdRateLabel"
+                               Text="USD: —"
+                               TextColor="White"
+                               FontSize="18"
+                               FontAttributes="Bold" />
+                        <Label x:Name="EurRateLabel"
+                               Text="EUR: —"
+                               TextColor="White"
+                               FontSize="18"
+                               FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </Grid>
+
+            <Button Text="+ Добавить актив"
+                    Clicked="OnAddAssetClicked"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    CornerRadius="10"
+                    HeightRequest="50" />
+
+            <VerticalStackLayout x:Name="AssetsGroupsContainer" Spacing="20">
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

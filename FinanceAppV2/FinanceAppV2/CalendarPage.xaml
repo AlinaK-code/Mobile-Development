@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FinanceAppV2.CalendarPage"
+             Title="Календарь"
+             BackgroundColor="#F5F6F8">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="Прогноз выплат на месяц" FontSize="20" FontAttributes="Bold" TextColor="Black" />
+
+            <VerticalStackLayout x:Name="ForecastContainer" Spacing="10">
+                <Label Text="Нет данных для прогноза." TextColor="Gray" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Label x:Name="TotalForecastLabel" Text="Итого за месяц: 0 ₽" FontSize="18" FontAttributes="Bold" TextColor="Black" Margin="0,10,0,0"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>  

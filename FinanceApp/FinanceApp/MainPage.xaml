@@ -27,26 +27,38 @@
                            TextColor="White" 
                            FontSize="36" 
                            FontAttributes="Bold" />
+
+                    <Label x:Name="TotalCapitalSecondaryLabel"
+                           Text="0.00 $" 
+                           TextColor="#A0AAB8" 
+                           FontSize="16" />
+
+                    <Button Text="Сменить валюту" 
+                            Clicked="OnChangeCurrencyClicked"
+                            BackgroundColor="#4CAF50" 
+                            TextColor="White" 
+                            CornerRadius="10"
+                            HorizontalOptions="Start"
+                            HeightRequest="35"
+                            FontSize="12"/>
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="Быстрые действия" FontSize="18" FontAttributes="Bold" TextColor="#1A1A1A"/>
-
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                <Button Grid.Column="0" Text="+ Добавить актив" 
-                        BackgroundColor="#4CAF50" 
-                        TextColor="White" 
-                        CornerRadius="10" />
-                <Button Grid.Column="1" Text="Настройки" 
-                        BackgroundColor="#E0E0E0" 
-                        TextColor="#333333" 
-                        CornerRadius="10" />
-            </Grid>
+            <Border StrokeShape="RoundRectangle 15" 
+                    StrokeThickness="0" 
+                    BackgroundColor="White" 
+                    Padding="20"
+                    HeightRequest="150">
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                    <Label Text="📈 График капитала" TextColor="Gray" FontSize="16" />
+                    <Label Text="(здесь будет линейный график)" TextColor="LightGray" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
 
             <Label Text="Мои активы" FontSize="18" FontAttributes="Bold" TextColor="#1A1A1A" Margin="0,10,0,0"/>
 
             <VerticalStackLayout x:Name="AssetsListContainer" Spacing="10">
-                <Label Text="Пока нет активов. Добавьте первый!" TextColor="Gray" HorizontalOptions="Center"/>
+                <Label Text="Пока нет активов." TextColor="Gray" HorizontalOptions="Center"/>
             </VerticalStackLayout>
 
         </VerticalStackLayout>
