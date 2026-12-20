@@ -26,9 +26,10 @@ public partial class AddAssetPage : ContentPage
             TypePicker.SelectedIndex = _editingAsset.Type switch
             {
                 AssetType.Stock => 0,
-                AssetType.Crypto => 1,
-                AssetType.RealEstate => 2,
-                AssetType.Deposit => 3,
+                AssetType.Bond => 1,
+                AssetType.Crypto => 2,
+                AssetType.RealEstate => 3,
+                AssetType.Deposit => 4,
                 _ => 0
             };
 
@@ -68,9 +69,10 @@ public partial class AddAssetPage : ContentPage
         var assetType = TypePicker.SelectedIndex switch
         {
             0 => AssetType.Stock,
-            1 => AssetType.Crypto,
-            2 => AssetType.RealEstate,
-            3 => AssetType.Deposit,
+            1 => AssetType.Bond,
+            2 => AssetType.Crypto,
+            3 => AssetType.RealEstate,
+            4 => AssetType.Deposit,
             _ => AssetType.Stock
         };
 

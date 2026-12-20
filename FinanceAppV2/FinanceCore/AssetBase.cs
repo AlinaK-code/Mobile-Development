@@ -2,7 +2,7 @@
 
 namespace FinanceCore
 {
-    public enum AssetType { Stock, Crypto, RealEstate, Deposit }
+    public enum AssetType { Stock, Crypto, RealEstate, Deposit, Bond }
     public enum Currency { RUB, USD, EUR }
     public enum YieldType { Percent, FixedAmount }
 

@@ -11,6 +11,7 @@
         <ShellContent Title="Главная" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
         <ShellContent Title="Аналитика" ContentTemplate="{DataTemplate local:AnalyticsPage}" Route="AnalyticsPage" />
         <ShellContent Title="Календарь" ContentTemplate="{DataTemplate local:CalendarPage}" Route="CalendarPage" />
+        <ShellContent Title="История" ContentTemplate="{DataTemplate local:OperationsHistoryPage}" Route="OperationsHistoryPage" />
     </TabBar>
 
 </Shell>

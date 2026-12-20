@@ -63,6 +63,18 @@
                     TextColor="White"
                     CornerRadius="10"
                     HeightRequest="50" />
+            <Button Text="Импортировать отчёт" 
+        Clicked="OnImportReportClicked"
+        BackgroundColor="#2196F3" 
+        TextColor="White" 
+        CornerRadius="10"
+        HeightRequest="50" />
+            <Button Text="Очистить акции и историю" 
+        Clicked="OnClearStocksClicked"
+        BackgroundColor="#FF9800" 
+        TextColor="White" 
+        CornerRadius="10"
+        HeightRequest="50" />
 
             <VerticalStackLayout x:Name="AssetsGroupsContainer" Spacing="20">
             </VerticalStackLayout>

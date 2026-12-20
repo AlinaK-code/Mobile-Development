@@ -10,6 +10,7 @@ namespace FinanceCore
     {
         private readonly List<IAsset> _assets = new List<IAsset>();
         public CurrencyService CurrencyService { get; } = new CurrencyService();
+        public List<Transaction> Transactions { get; } = new List<Transaction>();
 
         public event EventHandler? PortfolioChanged;
 
@@ -18,6 +19,19 @@ namespace FinanceCore
         public void AddAsset(IAsset asset)
         {
             _assets.Add(asset);
+            Transactions.Add(new Transaction
+            {
+                TradeNumber = $"MANUAL-{Guid.NewGuid():N}",
+                TradeDate = DateTime.Now,
+                OperationType = OperationType.Buy,
+                AssetName = asset.Name,
+                Ticker = asset.Ticker,
+                Price = asset.PurchasePrice,
+                Currency = asset.Currency,
+                Quantity = asset.Quantity,
+                TotalAmount = asset.PurchasePrice * asset.Quantity,
+                Commission = 0
+            });
             OnPortfolioChanged();
         }
 
@@ -39,6 +53,13 @@ namespace FinanceCore
                 _assets[index] = newAsset;
                 OnPortfolioChanged();
             }
+        }
+
+        public void ClearStocksAndHistory()
+        {
+            _assets.RemoveAll(a => a.Type == AssetType.Stock);
+            Transactions.Clear();
+            OnPortfolioChanged();
         }
 
         public decimal TotalValue => _assets.Sum(a => CurrencyService.ConvertToRub(a.TotalValue, a.Currency));
@@ -64,6 +85,77 @@ namespace FinanceCore
                 }
             }
             return result;
+        }
+
+        public void ImportFromExcel(string filePath)
+        {
+            var importer = new ExcelReportImporter();
+            importer.Import(filePath);
+
+            var existingNumbers = new HashSet<string>(Transactions.Where(t => !string.IsNullOrEmpty(t.TradeNumber)).Select(t => t.TradeNumber));
+
+            foreach (var t in importer.Transactions)
+            {
+                if (!string.IsNullOrEmpty(t.TradeNumber) && existingNumbers.Contains(t.TradeNumber))
+                    continue;
+                Transactions.Add(t);
+                if (!string.IsNullOrEmpty(t.TradeNumber))
+                    existingNumbers.Add(t.TradeNumber);
+            }
+
+            var grouped = importer.Transactions
+                .Where(t => t.OperationType == OperationType.Buy || t.OperationType == OperationType.Sell)
+                .GroupBy(t => t.Ticker);
+
+            foreach (var group in grouped)
+            {
+                decimal buyQty = group.Where(t => t.OperationType == OperationType.Buy).Sum(t => t.Quantity);
+                decimal sellQty = group.Where(t => t.OperationType == OperationType.Sell).Sum(t => t.Quantity);
+                decimal netQty = buyQty - sellQty;
+                if (netQty <= 0) continue;
+
+                decimal buySum = group.Where(t => t.OperationType == OperationType.Buy).Sum(t => t.Price * t.Quantity);
+                decimal avgPrice = buyQty > 0 ? buySum / buyQty : 0;
+
+                var first = group.First();
+                string name = string.IsNullOrWhiteSpace(first.AssetName) ? first.Ticker : first.AssetName;
+
+                var existing = _assets.FirstOrDefault(a => a.Ticker == first.Ticker && a.Type == AssetType.Stock);
+                if (existing is Stock existingStock)
+                {
+                    decimal totalQty = existingStock.Quantity + netQty;
+                    decimal totalCost = existingStock.PurchasePrice * existingStock.Quantity + avgPrice * netQty;
+                    existingStock.Quantity = totalQty;
+                    existingStock.PurchasePrice = totalQty > 0 ? totalCost / totalQty : 0;
+                    existingStock.CurrentPrice = existingStock.PurchasePrice;
+                }
+                else
+                {
+                    bool isBond = first.Ticker.StartsWith("RU000", StringComparison.OrdinalIgnoreCase);
+
+                    AssetBase asset;
+                    if (isBond)
+                    {
+                        asset = new Bond(first.Ticker, name);
+                    }
+                    else
+                    {
+                        asset = new Stock(first.Ticker, name, "Разное");
+                    }
+
+                    asset.Type = isBond ? AssetType.Bond : AssetType.Stock;
+                    asset.Currency = first.Currency;
+                    asset.Quantity = netQty;
+                    asset.PurchasePrice = avgPrice;
+                    asset.CurrentPrice = avgPrice;
+                    asset.YieldType = YieldType.Percent;
+                    asset.ExpectedMonthlyYield = 0;
+
+                    _assets.Add(asset);
+                }
+            }
+
+            OnPortfolioChanged();
         }
 
         public void SaveToFile(string path)

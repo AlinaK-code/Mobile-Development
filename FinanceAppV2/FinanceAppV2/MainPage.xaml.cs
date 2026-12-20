@@ -35,6 +35,12 @@ public partial class MainPage : ContentPage
 
     private void UpdateUI()
     {
+        if (!MainThread.IsMainThread)
+        {
+            MainThread.BeginInvokeOnMainThread(UpdateUI);
+            return;
+        }
+
         decimal rubTotal = _myPortfolio.TotalValue;
         decimal displayTotal = _myPortfolio.CurrencyService.ConvertFromRub(rubTotal, _displayCurrency);
 
@@ -61,6 +67,16 @@ public partial class MainPage : ContentPage
         UpdateUI();
     }
 
+    private async void OnClearStocksClicked(object sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlert("Очистить", "Удалить все акции и историю операций?", "Да", "Нет");
+        if (confirm)
+        {
+            _myPortfolio.ClearStocksAndHistory();
+            SavePortfolio();
+            UpdateUI();
+        }
+    }
     private async void OnAddAssetClicked(object sender, EventArgs e)
     {
         var addPage = new AddAssetPage();
@@ -75,6 +91,26 @@ public partial class MainPage : ContentPage
             _myPortfolio.AddAsset(addPage.CreatedAsset);
             SavePortfolio();
             UpdateUI();
+        }
+    }
+
+    private async void OnImportReportClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var result = await FilePicker.PickAsync(new PickOptions { PickerTitle = "Выберите брокерский отчёт (.xlsx)" });
+            if (result == null) return;
+
+            await Task.Run(() => _myPortfolio.ImportFromExcel(result.FullPath));
+
+            SavePortfolio();
+            UpdateUI();
+
+            await DisplayAlert("Успех", $"Импортировано активов: {_myPortfolio.Assets.Count}, операций: {_myPortfolio.Transactions.Count}", "ОК");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Ошибка импорта", ex.Message, "ОК");
         }
     }
 
@@ -97,6 +133,12 @@ public partial class MainPage : ContentPage
 
     private void UpdateAssetsGroups()
     {
+        if (!MainThread.IsMainThread)
+        {
+            MainThread.BeginInvokeOnMainThread(UpdateAssetsGroups);
+            return;
+        }
+
         AssetsGroupsContainer.Children.Clear();
 
         if (_myPortfolio.Assets.Count == 0)
@@ -117,6 +159,7 @@ public partial class MainPage : ContentPage
             var groupTitle = group.Key switch
             {
                 AssetType.Stock => "Ценные бумаги",
+                AssetType.Bond => "Облигации",
                 AssetType.Crypto => "Криптовалюты",
                 AssetType.RealEstate => "Недвижимость",
                 AssetType.Deposit => "Вклады и счета",
@@ -125,9 +168,11 @@ public partial class MainPage : ContentPage
 
             var groupStack = new VerticalStackLayout { Spacing = 10 };
 
+            decimal groupTotal = group.Sum(a => _myPortfolio.CurrencyService.ConvertToRub(a.TotalValue, a.Currency));
+
             groupStack.Children.Add(new Label
             {
-                Text = groupTitle,
+                Text = $"{groupTitle} — {groupTotal:N2} ₽",
                 FontSize = 18,
                 FontAttributes = FontAttributes.Bold,
                 TextColor = Colors.Black,
@@ -148,45 +193,38 @@ public partial class MainPage : ContentPage
                 var grid = new Grid
                 {
                     ColumnDefinitions =
-                    {
-                        new ColumnDefinition { Width = GridLength.Star },
-                        new ColumnDefinition { Width = GridLength.Auto }
-                    },
-                    RowDefinitions =
-                    {
-                        new RowDefinition { Height = GridLength.Auto },
-                        new RowDefinition { Height = GridLength.Auto }
-                    }
+                {
+                    new ColumnDefinition { Width = GridLength.Star },
+                    new ColumnDefinition { Width = GridLength.Auto },
+                    new ColumnDefinition { Width = GridLength.Auto },
+                    new ColumnDefinition { Width = GridLength.Auto }
+                }
                 };
 
-                var infoStack = new VerticalStackLayout { Spacing = 5 };
+                var infoStack = new VerticalStackLayout { Spacing = 2 };
+                string displayName = string.IsNullOrWhiteSpace(asset.Name) ? asset.Ticker : asset.Name;
                 infoStack.Children.Add(new Label
                 {
-                    Text = asset.Name,
-                    FontSize = 16,
+                    Text = displayName,
+                    FontSize = 15,
                     FontAttributes = FontAttributes.Bold,
                     TextColor = Colors.Black
                 });
                 infoStack.Children.Add(new Label
                 {
                     Text = $"{asset.Quantity} шт. • {asset.CurrentPrice:N2} {asset.Currency}",
-                    FontSize = 14,
+                    FontSize = 13,
                     TextColor = Colors.Gray
                 });
 
                 var valueLabel = new Label
                 {
                     Text = $"{asset.TotalValue:N2} {asset.Currency}",
-                    FontSize = 16,
+                    FontSize = 15,
                     FontAttributes = FontAttributes.Bold,
                     TextColor = Color.FromArgb("#2E3B4E"),
-                    VerticalOptions = LayoutOptions.Center
-                };
-
-                var actionsStack = new HorizontalStackLayout
-                {
-                    Spacing = 10,
-                    HorizontalOptions = LayoutOptions.End
+                    VerticalOptions = LayoutOptions.Center,
+                    Margin = new Thickness(10, 0, 10, 0)
                 };
 
                 var editButton = new Button
@@ -194,10 +232,11 @@ public partial class MainPage : ContentPage
                     Text = "Изменить",
                     BackgroundColor = Color.FromArgb("#E8F0FE"),
                     TextColor = Color.FromArgb("#1A73E8"),
-                    FontSize = 13,
-                    HeightRequest = 35,
-                    CornerRadius = 8,
-                    Padding = new Thickness(12, 0)
+                    FontSize = 12,
+                    HeightRequest = 32,
+                    CornerRadius = 6,
+                    Padding = new Thickness(8, 0),
+                    VerticalOptions = LayoutOptions.Center
                 };
                 editButton.Clicked += (s, e) => OnEditAssetClicked(asset);
 
@@ -206,14 +245,15 @@ public partial class MainPage : ContentPage
                     Text = "Удалить",
                     BackgroundColor = Color.FromArgb("#FFE5E5"),
                     TextColor = Colors.Red,
-                    FontSize = 13,
-                    HeightRequest = 35,
-                    CornerRadius = 8,
-                    Padding = new Thickness(12, 0)
+                    FontSize = 12,
+                    HeightRequest = 32,
+                    CornerRadius = 6,
+                    Padding = new Thickness(8, 0),
+                    VerticalOptions = LayoutOptions.Center
                 };
                 deleteButton.Clicked += async (s, e) =>
                 {
-                    bool confirm = await DisplayAlert("Удалить", $"Удалить актив {asset.Name}?", "Да", "Нет");
+                    bool confirm = await DisplayAlert("Удалить", $"Удалить актив {displayName}?", "Да", "Нет");
                     if (confirm)
                     {
                         _myPortfolio.RemoveAsset(asset.Ticker);
@@ -222,19 +262,15 @@ public partial class MainPage : ContentPage
                     }
                 };
 
-                actionsStack.Children.Add(editButton);
-                actionsStack.Children.Add(deleteButton);
-
                 Grid.SetColumn(infoStack, 0);
-                Grid.SetRow(infoStack, 0);
                 Grid.SetColumn(valueLabel, 1);
-                Grid.SetRow(valueLabel, 0);
-                Grid.SetColumnSpan(actionsStack, 2);
-                Grid.SetRow(actionsStack, 1);
+                Grid.SetColumn(editButton, 2);
+                Grid.SetColumn(deleteButton, 3);
 
                 grid.Children.Add(infoStack);
                 grid.Children.Add(valueLabel);
-                grid.Children.Add(actionsStack);
+                grid.Children.Add(editButton);
+                grid.Children.Add(deleteButton);
 
                 card.Content = grid;
                 groupStack.Children.Add(card);
@@ -242,5 +278,5 @@ public partial class MainPage : ContentPage
 
             AssetsGroupsContainer.Children.Add(groupStack);
         }
-    }
+}
 }

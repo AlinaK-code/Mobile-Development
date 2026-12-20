@@ -13,6 +13,7 @@
                     <Picker.ItemsSource>
                         <x:Array Type="{x:Type x:String}">
                             <x:String>Ценные бумаги</x:String>
+                            <x:String>Облигации</x:String>
                             <x:String>Криптовалюты</x:String>
                             <x:String>Недвижимость</x:String>
                             <x:String>Вклады и счета</x:String>
