@@ -7,21 +7,33 @@
              BackgroundColor="{x:Static local:AppStyles.Background}">
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="14">
-            <Label Text="История операций"
-                   FontSize="22"
-                   FontAttributes="Bold"
-                   TextColor="{x:Static local:AppStyles.TextPrimary}" />
-            <Button Text="Очистить всю историю"
-                    Clicked="OnClearHistoryClicked"
-                    BackgroundColor="{x:Static local:AppStyles.DeleteBackground}"
-                    TextColor="{x:Static local:AppStyles.DeleteText}"
-                    CornerRadius="10"
-                    HeightRequest="44" />
+
+            <Grid ColumnDefinitions="*, Auto">
+                <Label Grid.Column="0"
+                       Text="История операций"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="{x:Static local:AppStyles.TextPrimary}"
+                       VerticalOptions="Center" />
+
+                <Button Grid.Column="1"
+                        Text="Очистить"
+                        Clicked="OnClearHistoryClicked"
+                        BackgroundColor="{x:Static local:AppStyles.DeleteBackground}"
+                        TextColor="{x:Static local:AppStyles.DeleteText}"
+                        FontSize="12"
+                        Padding="10,0"
+                        HeightRequest="32"
+                        CornerRadius="8"
+                        VerticalOptions="Center" />
+            </Grid>
+
             <VerticalStackLayout x:Name="HistoryContainer" Spacing="10">
                 <Label Text="Нет операций. Импортируйте отчёт."
                        TextColor="{x:Static local:AppStyles.TextMuted}"
                        HorizontalOptions="Center" />
             </VerticalStackLayout>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

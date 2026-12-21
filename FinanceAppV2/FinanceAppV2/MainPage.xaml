@@ -12,18 +12,18 @@
             <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
 
                 <Border Grid.Column="0"
-                        StrokeShape="RoundRectangle 14"
+                        StrokeShape="RoundRectangle 16"
                         StrokeThickness="1"
                         Stroke="{x:Static local:AppStyles.Border}"
                         BackgroundColor="{x:Static local:AppStyles.Surface}"
-                        Padding="18">
+                        Padding="20">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnCapitalTapped" />
                     </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Ваш капитал"
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Мой капитал"
                                TextColor="{x:Static local:AppStyles.TextSecondary}"
-                               FontSize="13" />
+                               FontSize="14" />
                         <Label x:Name="TotalCapitalLabel"
                                Text="0.00 ₽"
                                TextColor="{x:Static local:AppStyles.TextPrimary}"
@@ -36,15 +36,15 @@
                 </Border>
 
                 <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 14"
+                        StrokeShape="RoundRectangle 16"
                         StrokeThickness="1"
                         Stroke="{x:Static local:AppStyles.Border}"
                         BackgroundColor="{x:Static local:AppStyles.Surface}"
-                        Padding="18">
-                    <VerticalStackLayout Spacing="4">
+                        Padding="20">
+                    <VerticalStackLayout Spacing="6">
                         <Label Text="Официальные курсы"
                                TextColor="{x:Static local:AppStyles.TextSecondary}"
-                               FontSize="13" />
+                               FontSize="14" />
                         <Label x:Name="UsdRateLabel"
                                Text="USD: —"
                                TextColor="{x:Static local:AppStyles.TextPrimary}"
@@ -60,27 +60,37 @@
 
             </Grid>
 
-            <Button Text="+ Добавить актив"
-                    Clicked="OnAddAssetClicked"
-                    BackgroundColor="{x:Static local:AppStyles.Accent}"
-                    TextColor="{x:Static local:AppStyles.AccentText}"
-                    FontAttributes="Bold"
-                    CornerRadius="10"
-                    HeightRequest="48" />
+            <HorizontalStackLayout Spacing="10">
 
-            <Button Text="Импортировать отчёт"
-                    Clicked="OnImportReportClicked"
-                    BackgroundColor="{x:Static local:AppStyles.EditBackground}"
-                    TextColor="{x:Static local:AppStyles.EditText}"
-                    CornerRadius="10"
-                    HeightRequest="48" />
+                <Button Text="+ Добавить актив"
+                        Clicked="OnAddAssetClicked"
+                        BackgroundColor="{x:Static local:AppStyles.Accent}"
+                        TextColor="{x:Static local:AppStyles.AccentText}"
+                        FontAttributes="Bold"
+                        CornerRadius="10"
+                        HeightRequest="42"
+                        Padding="16,0"
+                        FontSize="13" />
 
-            <Button Text="Очистить импортированные"
-        Clicked="OnClearImportedClicked"
-        BackgroundColor="{x:Static local:AppStyles.DeleteBackground}"
-        TextColor="{x:Static local:AppStyles.DeleteText}"
-        CornerRadius="10"
-        HeightRequest="48" />
+                <Button Text="Импортировать отчёт"
+                        Clicked="OnImportReportClicked"
+                        BackgroundColor="{x:Static local:AppStyles.EditBackground}"
+                        TextColor="{x:Static local:AppStyles.EditText}"
+                        CornerRadius="10"
+                        HeightRequest="42"
+                        Padding="16,0"
+                        FontSize="13" />
+
+                <Button Text="Очистить"
+                        Clicked="OnClearImportedClicked"
+                        BackgroundColor="{x:Static local:AppStyles.DeleteBackground}"
+                        TextColor="{x:Static local:AppStyles.DeleteText}"
+                        CornerRadius="10"
+                        HeightRequest="42"
+                        Padding="16,0"
+                        FontSize="13" />
+
+            </HorizontalStackLayout>
 
             <VerticalStackLayout x:Name="AssetsGroupsContainer" Spacing="18">
             </VerticalStackLayout>

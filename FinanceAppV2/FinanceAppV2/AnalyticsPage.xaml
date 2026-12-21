@@ -1,21 +1,73 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FinanceAppV2"
              xmlns:microcharts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
              x:Class="FinanceAppV2.AnalyticsPage"
              Title="Аналитика"
-             BackgroundColor="#F5F6F8">
+             BackgroundColor="{x:Static local:AppStyles.Background}">
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="20">
-            <Label Text="Динамика капитала" FontSize="20" FontAttributes="Bold" TextColor="Black" />
-            <Border StrokeShape="RoundRectangle 15" StrokeThickness="0" BackgroundColor="White" Padding="20" HeightRequest="300">
-                <microcharts:ChartView x:Name="CapitalChart" />
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label Text="Аналитика"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="{x:Static local:AppStyles.TextPrimary}" />
+
+            <Label x:Name="TotalCapitalLabel"
+                   Text="0 ₽"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{x:Static local:AppStyles.TextPrimary}" />
+
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1"
+                    Stroke="{x:Static local:AppStyles.Border}"
+                    BackgroundColor="{x:Static local:AppStyles.Surface}"
+                    Padding="16"
+                    HeightRequest="280">
+                <GraphicsView x:Name="GrowthChartView"
+                              Drawable="{Binding GrowthDrawable}" />
             </Border>
 
-            <Label Text="Распределение по типам" FontSize="20" FontAttributes="Bold" TextColor="Black" Margin="0,20,0,0"/>
-            <Border StrokeShape="RoundRectangle 15" StrokeThickness="0" BackgroundColor="White" Padding="20" HeightRequest="300">
-                <microcharts:ChartView x:Name="AllocationChart" />
-            </Border>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+
+                <Border Grid.Column="0"
+                        StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1"
+                        Stroke="{x:Static local:AppStyles.Border}"
+                        BackgroundColor="{x:Static local:AppStyles.Surface}"
+                        Padding="12"
+                        HeightRequest="420">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Аллокация капитала по классам активов"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static local:AppStyles.TextPrimary}" />
+                        <microcharts:ChartView x:Name="ClassDonut" HeightRequest="240" />
+                        <VerticalStackLayout x:Name="ClassLegend" Spacing="3" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1"
+                        Stroke="{x:Static local:AppStyles.Border}"
+                        BackgroundColor="{x:Static local:AppStyles.Surface}"
+                        Padding="12"
+                        HeightRequest="420">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Валютное распределение активов"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static local:AppStyles.TextPrimary}" />
+                        <microcharts:ChartView x:Name="CurrencyPie" HeightRequest="240" />
+                        <VerticalStackLayout x:Name="CurrencyLegend" Spacing="3" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </Grid>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
