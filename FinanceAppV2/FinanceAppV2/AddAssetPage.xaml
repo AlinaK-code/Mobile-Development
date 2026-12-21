@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FinanceAppV2"
              x:Class="FinanceAppV2.AddAssetPage"
              Title="Новый актив"
-             BackgroundColor="#F5F6F8">
+             BackgroundColor="{x:Static local:AppStyles.Background}">
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="15">
 
-            <Label Text="Тип актива" FontAttributes="Bold" TextColor="Black"/>
-            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="Gray" BackgroundColor="White" Padding="5">
-                <Picker x:Name="TypePicker" Title="Выберите тип" TextColor="Black" TitleColor="Gray">
+            <Label Text="Тип актива" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="{x:Static local:AppStyles.Border}" BackgroundColor="{x:Static local:AppStyles.Surface}" Padding="5">
+                <Picker x:Name="TypePicker" Title="Выберите тип" TextColor="{x:Static local:AppStyles.TextPrimary}" TitleColor="{x:Static local:AppStyles.TextMuted}">
                     <Picker.ItemsSource>
                         <x:Array Type="{x:Type x:String}">
                             <x:String>Ценные бумаги</x:String>
@@ -22,9 +23,9 @@
                 </Picker>
             </Border>
 
-            <Label Text="Валюта" FontAttributes="Bold" TextColor="Black"/>
-            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="Gray" BackgroundColor="White" Padding="5">
-                <Picker x:Name="CurrencyPicker" Title="Выберите валюту" TextColor="Black" TitleColor="Gray">
+            <Label Text="Валюта" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="{x:Static local:AppStyles.Border}" BackgroundColor="{x:Static local:AppStyles.Surface}" Padding="5">
+                <Picker x:Name="CurrencyPicker" Title="Выберите валюту" TextColor="{x:Static local:AppStyles.TextPrimary}" TitleColor="{x:Static local:AppStyles.TextMuted}">
                     <Picker.ItemsSource>
                         <x:Array Type="{x:Type x:String}">
                             <x:String>RUB</x:String>
@@ -35,21 +36,21 @@
                 </Picker>
             </Border>
 
-            <Label Text="Тикер / Название" FontAttributes="Bold" TextColor="Black"/>
-            <Entry x:Name="TickerEntry" Placeholder="Например, SBER" TextColor="Black" />
+            <Label Text="Тикер / Название" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Entry x:Name="TickerEntry" Placeholder="Например, SBER" TextColor="{x:Static local:AppStyles.TextPrimary}" PlaceholderColor="{x:Static local:AppStyles.TextMuted}" />
 
-            <Label Text="Количество" FontAttributes="Bold" TextColor="Black"/>
-            <Entry x:Name="QuantityEntry" Placeholder="0" Keyboard="Numeric" TextColor="Black" />
+            <Label Text="Количество" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Entry x:Name="QuantityEntry" Placeholder="0" Keyboard="Numeric" TextColor="{x:Static local:AppStyles.TextPrimary}" PlaceholderColor="{x:Static local:AppStyles.TextMuted}" />
 
-            <Label Text="Цена покупки" FontAttributes="Bold" TextColor="Black"/>
-            <Entry x:Name="PriceEntry" Placeholder="0.00" Keyboard="Numeric" TextColor="Black" />
+            <Label Text="Цена покупки" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Entry x:Name="PriceEntry" Placeholder="0.00" Keyboard="Numeric" TextColor="{x:Static local:AppStyles.TextPrimary}" PlaceholderColor="{x:Static local:AppStyles.TextMuted}" />
 
-            <Label Text="Ожидаемая доходность в месяц" FontAttributes="Bold" TextColor="Black"/>
-            <Entry x:Name="YieldEntry" Placeholder="Например, 5" Keyboard="Numeric" TextColor="Black" />
+            <Label Text="Ожидаемая доходность в месяц" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Entry x:Name="YieldEntry" Placeholder="Например, 5" Keyboard="Numeric" TextColor="{x:Static local:AppStyles.TextPrimary}" PlaceholderColor="{x:Static local:AppStyles.TextMuted}" />
 
-            <Label Text="Тип доходности" FontAttributes="Bold" TextColor="Black"/>
-            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="Gray" BackgroundColor="White" Padding="5">
-                <Picker x:Name="YieldTypePicker" Title="Выберите тип" TextColor="Black" TitleColor="Gray">
+            <Label Text="Тип доходности" FontAttributes="Bold" TextColor="{x:Static local:AppStyles.TextPrimary}"/>
+            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="{x:Static local:AppStyles.Border}" BackgroundColor="{x:Static local:AppStyles.Surface}" Padding="5">
+                <Picker x:Name="YieldTypePicker" Title="Выберите тип" TextColor="{x:Static local:AppStyles.TextPrimary}" TitleColor="{x:Static local:AppStyles.TextMuted}">
                     <Picker.ItemsSource>
                         <x:Array Type="{x:Type x:String}">
                             <x:String>Процент в год (%)</x:String>
@@ -59,8 +60,8 @@
                 </Picker>
             </Border>
 
-            <Button Text="Сохранить" Clicked="OnSaveClicked" BackgroundColor="#4CAF50" TextColor="White" CornerRadius="10" HeightRequest="50" />
-            <Button Text="Отмена" Clicked="OnCancelClicked" BackgroundColor="#E0E0E0" TextColor="#333333" CornerRadius="10" HeightRequest="50" />
+            <Button Text="Сохранить" Clicked="OnSaveClicked" BackgroundColor="{x:Static local:AppStyles.Accent}" TextColor="{x:Static local:AppStyles.AccentText}" CornerRadius="10" HeightRequest="48" />
+            <Button Text="Отмена" Clicked="OnCancelClicked" BackgroundColor="{x:Static local:AppStyles.SurfaceLight}" TextColor="{x:Static local:AppStyles.TextPrimary}" CornerRadius="10" HeightRequest="48" />
 
         </VerticalStackLayout>
     </ScrollView>

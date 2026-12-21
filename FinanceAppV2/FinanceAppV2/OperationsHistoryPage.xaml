@@ -1,14 +1,26 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FinanceAppV2"
              x:Class="FinanceAppV2.OperationsHistoryPage"
              Title="История операций"
-             BackgroundColor="#F5F6F8">
+             BackgroundColor="{x:Static local:AppStyles.Background}">
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
-            <Label Text="История операций" FontSize="20" FontAttributes="Bold" TextColor="Black" />
+        <VerticalStackLayout Padding="20" Spacing="14">
+            <Label Text="История операций"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="{x:Static local:AppStyles.TextPrimary}" />
+            <Button Text="Очистить всю историю"
+                    Clicked="OnClearHistoryClicked"
+                    BackgroundColor="{x:Static local:AppStyles.DeleteBackground}"
+                    TextColor="{x:Static local:AppStyles.DeleteText}"
+                    CornerRadius="10"
+                    HeightRequest="44" />
             <VerticalStackLayout x:Name="HistoryContainer" Spacing="10">
-                <Label Text="Нет операций. Импортируйте отчёт." TextColor="Gray" HorizontalOptions="Center" />
+                <Label Text="Нет операций. Импортируйте отчёт."
+                       TextColor="{x:Static local:AppStyles.TextMuted}"
+                       HorizontalOptions="Center" />
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

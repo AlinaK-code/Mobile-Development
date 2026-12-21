@@ -1,56 +1,59 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FinanceAppV2"
              x:Class="FinanceAppV2.MainPage"
-             BackgroundColor="#F5F6F8"
+             BackgroundColor="{x:Static local:AppStyles.Background}"
              Title="Главная">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="20">
+        <VerticalStackLayout Padding="20" Spacing="16">
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
 
                 <Border Grid.Column="0"
-                    StrokeShape="RoundRectangle 15"
-                    StrokeThickness="0"
-                    BackgroundColor="#2E3B4E"
-                    Padding="20">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnCapitalTapped" />
-                                </Border.GestureRecognizers>
-                            <VerticalStackLayout Spacing="5">
-                                <Label Text="Ваш капитал"
-                           TextColor="#A0AAB8"
-                           FontSize="14" />
-                                <Label x:Name="TotalCapitalLabel"
-                           Text="0.00 ₽"
-                           TextColor="White"
-                           FontSize="28"
-                           FontAttributes="Bold" />
-                                <Label Text="Нажмите для смены валюты"
-                           TextColor="#6C7A89"
-                           FontSize="10" />
-                            </VerticalStackLayout>              
+                        StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1"
+                        Stroke="{x:Static local:AppStyles.Border}"
+                        BackgroundColor="{x:Static local:AppStyles.Surface}"
+                        Padding="18">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCapitalTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Ваш капитал"
+                               TextColor="{x:Static local:AppStyles.TextSecondary}"
+                               FontSize="13" />
+                        <Label x:Name="TotalCapitalLabel"
+                               Text="0.00 ₽"
+                               TextColor="{x:Static local:AppStyles.TextPrimary}"
+                               FontSize="26"
+                               FontAttributes="Bold" />
+                        <Label Text="Нажмите для смены валюты"
+                               TextColor="{x:Static local:AppStyles.TextMuted}"
+                               FontSize="10" />
+                    </VerticalStackLayout>
                 </Border>
 
                 <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 15"
-                        StrokeThickness="0"
-                        BackgroundColor="#3A4A5E"
-                        Padding="20">
-                    <VerticalStackLayout Spacing="5">
+                        StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1"
+                        Stroke="{x:Static local:AppStyles.Border}"
+                        BackgroundColor="{x:Static local:AppStyles.Surface}"
+                        Padding="18">
+                    <VerticalStackLayout Spacing="4">
                         <Label Text="Официальные курсы"
-                               TextColor="#A0AAB8"
-                               FontSize="14" />
+                               TextColor="{x:Static local:AppStyles.TextSecondary}"
+                               FontSize="13" />
                         <Label x:Name="UsdRateLabel"
                                Text="USD: —"
-                               TextColor="White"
-                               FontSize="18"
+                               TextColor="{x:Static local:AppStyles.TextPrimary}"
+                               FontSize="16"
                                FontAttributes="Bold" />
                         <Label x:Name="EurRateLabel"
                                Text="EUR: —"
-                               TextColor="White"
-                               FontSize="18"
+                               TextColor="{x:Static local:AppStyles.TextPrimary}"
+                               FontSize="16"
                                FontAttributes="Bold" />
                     </VerticalStackLayout>
                 </Border>
@@ -59,24 +62,27 @@
 
             <Button Text="+ Добавить актив"
                     Clicked="OnAddAssetClicked"
-                    BackgroundColor="#4CAF50"
-                    TextColor="White"
+                    BackgroundColor="{x:Static local:AppStyles.Accent}"
+                    TextColor="{x:Static local:AppStyles.AccentText}"
+                    FontAttributes="Bold"
                     CornerRadius="10"
-                    HeightRequest="50" />
-            <Button Text="Импортировать отчёт" 
-        Clicked="OnImportReportClicked"
-        BackgroundColor="#2196F3" 
-        TextColor="White" 
-        CornerRadius="10"
-        HeightRequest="50" />
-            <Button Text="Очистить акции и историю" 
-        Clicked="OnClearStocksClicked"
-        BackgroundColor="#FF9800" 
-        TextColor="White" 
-        CornerRadius="10"
-        HeightRequest="50" />
+                    HeightRequest="48" />
 
-            <VerticalStackLayout x:Name="AssetsGroupsContainer" Spacing="20">
+            <Button Text="Импортировать отчёт"
+                    Clicked="OnImportReportClicked"
+                    BackgroundColor="{x:Static local:AppStyles.EditBackground}"
+                    TextColor="{x:Static local:AppStyles.EditText}"
+                    CornerRadius="10"
+                    HeightRequest="48" />
+
+            <Button Text="Очистить импортированные"
+        Clicked="OnClearImportedClicked"
+        BackgroundColor="{x:Static local:AppStyles.DeleteBackground}"
+        TextColor="{x:Static local:AppStyles.DeleteText}"
+        CornerRadius="10"
+        HeightRequest="48" />
+
+            <VerticalStackLayout x:Name="AssetsGroupsContainer" Spacing="18">
             </VerticalStackLayout>
 
         </VerticalStackLayout>

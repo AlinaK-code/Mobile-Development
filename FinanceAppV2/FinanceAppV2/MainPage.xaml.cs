@@ -67,12 +67,12 @@ public partial class MainPage : ContentPage
         UpdateUI();
     }
 
-    private async void OnClearStocksClicked(object sender, EventArgs e)
+    private async void OnClearImportedClicked(object sender, EventArgs e)
     {
-        bool confirm = await DisplayAlert("Очистить", "Удалить все акции и историю операций?", "Да", "Нет");
+        bool confirm = await DisplayAlert("Очистить", "Удалить все импортированные активы и их историю?", "Да", "Нет");
         if (confirm)
         {
-            _myPortfolio.ClearStocksAndHistory();
+            _myPortfolio.ClearImported();
             SavePortfolio();
             UpdateUI();
         }
@@ -146,7 +146,7 @@ public partial class MainPage : ContentPage
             AssetsGroupsContainer.Children.Add(new Label
             {
                 Text = "Пока нет активов. Добавьте первый!",
-                TextColor = Colors.Gray,
+                TextColor = AppStyles.TextMuted,
                 HorizontalOptions = LayoutOptions.Center
             });
             return;
@@ -166,28 +166,29 @@ public partial class MainPage : ContentPage
                 _ => "Другое"
             };
 
-            var groupStack = new VerticalStackLayout { Spacing = 10 };
-
             decimal groupTotal = group.Sum(a => _myPortfolio.CurrencyService.ConvertToRub(a.TotalValue, a.Currency));
+
+            var groupStack = new VerticalStackLayout { Spacing = 8 };
 
             groupStack.Children.Add(new Label
             {
                 Text = $"{groupTitle} — {groupTotal:N2} ₽",
-                FontSize = 18,
+                FontSize = AppStyles.GroupTitleFontSize,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Colors.Black,
-                Margin = new Thickness(0, 10, 0, 0)
+                TextColor = AppStyles.TextPrimary,
+                Margin = new Thickness(0, 8, 0, 0)
             });
 
             foreach (var asset in group)
             {
                 var card = new Border
                 {
-                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
-                    StrokeThickness = 0,
-                    BackgroundColor = Colors.White,
-                    Padding = 15,
-                    Margin = new Thickness(0, 5, 0, 5)
+                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = AppStyles.CardRadius },
+                    StrokeThickness = 1,
+                    Stroke = AppStyles.Border,
+                    BackgroundColor = AppStyles.Surface,
+                    Padding = 14,
+                    Margin = new Thickness(0, 2, 0, 2)
                 };
 
                 var grid = new Grid
@@ -196,9 +197,9 @@ public partial class MainPage : ContentPage
                 {
                     new ColumnDefinition { Width = GridLength.Star },
                     new ColumnDefinition { Width = GridLength.Auto },
-                    new ColumnDefinition { Width = GridLength.Auto },
                     new ColumnDefinition { Width = GridLength.Auto }
-                }
+                },
+                    ColumnSpacing = 10
                 };
 
                 var infoStack = new VerticalStackLayout { Spacing = 2 };
@@ -206,50 +207,54 @@ public partial class MainPage : ContentPage
                 infoStack.Children.Add(new Label
                 {
                     Text = displayName,
-                    FontSize = 15,
+                    FontSize = AppStyles.CardNameFontSize,
                     FontAttributes = FontAttributes.Bold,
-                    TextColor = Colors.Black
+                    TextColor = AppStyles.TextPrimary
                 });
                 infoStack.Children.Add(new Label
                 {
                     Text = $"{asset.Quantity} шт. • {asset.CurrentPrice:N2} {asset.Currency}",
-                    FontSize = 13,
-                    TextColor = Colors.Gray
+                    FontSize = AppStyles.CardSubFontSize,
+                    TextColor = AppStyles.TextSecondary
                 });
 
                 var valueLabel = new Label
                 {
                     Text = $"{asset.TotalValue:N2} {asset.Currency}",
-                    FontSize = 15,
+                    FontSize = AppStyles.CardValueFontSize,
                     FontAttributes = FontAttributes.Bold,
-                    TextColor = Color.FromArgb("#2E3B4E"),
+                    TextColor = AppStyles.TextPrimary,
                     VerticalOptions = LayoutOptions.Center,
-                    Margin = new Thickness(10, 0, 10, 0)
+                    Margin = new Thickness(8, 0, 8, 0)
+                };
+
+                var actionsStack = new HorizontalStackLayout
+                {
+                    Spacing = 8,
+                    VerticalOptions = LayoutOptions.Center
                 };
 
                 var editButton = new Button
                 {
                     Text = "Изменить",
-                    BackgroundColor = Color.FromArgb("#E8F0FE"),
-                    TextColor = Color.FromArgb("#1A73E8"),
-                    FontSize = 12,
-                    HeightRequest = 32,
-                    CornerRadius = 6,
-                    Padding = new Thickness(8, 0),
-                    VerticalOptions = LayoutOptions.Center
+                    BackgroundColor = AppStyles.EditBackground,
+                    TextColor = AppStyles.EditText,
+                    FontSize = AppStyles.ButtonFontSize,
+                    HeightRequest = 30,
+                    CornerRadius = (int)AppStyles.SmallButtonRadius,
+                    Padding = new Thickness(8, 0)
                 };
                 editButton.Clicked += (s, e) => OnEditAssetClicked(asset);
 
                 var deleteButton = new Button
                 {
                     Text = "Удалить",
-                    BackgroundColor = Color.FromArgb("#FFE5E5"),
-                    TextColor = Colors.Red,
-                    FontSize = 12,
-                    HeightRequest = 32,
-                    CornerRadius = 6,
-                    Padding = new Thickness(8, 0),
-                    VerticalOptions = LayoutOptions.Center
+                    BackgroundColor = AppStyles.DeleteBackground,
+                    TextColor = AppStyles.DeleteText,
+                    FontSize = AppStyles.ButtonFontSize,
+                    HeightRequest = 30,
+                    CornerRadius = (int)AppStyles.SmallButtonRadius,
+                    Padding = new Thickness(8, 0)
                 };
                 deleteButton.Clicked += async (s, e) =>
                 {
@@ -262,15 +267,16 @@ public partial class MainPage : ContentPage
                     }
                 };
 
+                actionsStack.Children.Add(editButton);
+                actionsStack.Children.Add(deleteButton);
+
                 Grid.SetColumn(infoStack, 0);
                 Grid.SetColumn(valueLabel, 1);
-                Grid.SetColumn(editButton, 2);
-                Grid.SetColumn(deleteButton, 3);
+                Grid.SetColumn(actionsStack, 2);
 
                 grid.Children.Add(infoStack);
                 grid.Children.Add(valueLabel);
-                grid.Children.Add(editButton);
-                grid.Children.Add(deleteButton);
+                grid.Children.Add(actionsStack);
 
                 card.Content = grid;
                 groupStack.Children.Add(card);
@@ -278,5 +284,5 @@ public partial class MainPage : ContentPage
 
             AssetsGroupsContainer.Children.Add(groupStack);
         }
-}
+    }
 }

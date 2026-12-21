@@ -18,6 +18,7 @@ namespace FinanceCore
         public Currency Currency { get; set; }
         public YieldType YieldType { get; set; }
         public decimal ExpectedMonthlyYield { get; set; }
+        public bool IsImported { get; set; }
 
         public decimal TotalValue => CurrentPrice * Quantity;
 

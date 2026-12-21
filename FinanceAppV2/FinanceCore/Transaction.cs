@@ -16,5 +16,6 @@ namespace FinanceCore
         public decimal Quantity { get; set; }
         public decimal TotalAmount { get; set; }
         public decimal Commission { get; set; }
+        public bool IsImported { get; set; }
     }
 }

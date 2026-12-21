@@ -30,7 +30,8 @@ namespace FinanceCore
                 Currency = asset.Currency,
                 Quantity = asset.Quantity,
                 TotalAmount = asset.PurchasePrice * asset.Quantity,
-                Commission = 0
+                Commission = 0,
+                IsImported = false
             });
             OnPortfolioChanged();
         }
@@ -41,6 +42,20 @@ namespace FinanceCore
             if (assetToRemove != null)
             {
                 _assets.Remove(assetToRemove);
+                Transactions.Add(new Transaction
+                {
+                    TradeNumber = $"MANUAL-{Guid.NewGuid():N}",
+                    TradeDate = DateTime.Now,
+                    OperationType = OperationType.Sell,
+                    AssetName = assetToRemove.Name,
+                    Ticker = assetToRemove.Ticker,
+                    Price = assetToRemove.CurrentPrice,
+                    Currency = assetToRemove.Currency,
+                    Quantity = assetToRemove.Quantity,
+                    TotalAmount = assetToRemove.CurrentPrice * assetToRemove.Quantity,
+                    Commission = 0,
+                    IsImported = false
+                });
                 OnPortfolioChanged();
             }
         }
@@ -55,9 +70,15 @@ namespace FinanceCore
             }
         }
 
-        public void ClearStocksAndHistory()
+        public void ClearImported()
         {
-            _assets.RemoveAll(a => a.Type == AssetType.Stock);
+            _assets.RemoveAll(a => a.IsImported);
+            Transactions.RemoveAll(t => t.IsImported);
+            OnPortfolioChanged();
+        }
+
+        public void ClearAllTransactions()
+        {
             Transactions.Clear();
             OnPortfolioChanged();
         }
@@ -92,15 +113,24 @@ namespace FinanceCore
             var importer = new ExcelReportImporter();
             importer.Import(filePath);
 
-            var existingNumbers = new HashSet<string>(Transactions.Where(t => !string.IsNullOrEmpty(t.TradeNumber)).Select(t => t.TradeNumber));
+            var existingKeys = new HashSet<string>(
+                Transactions.Select(t => string.IsNullOrEmpty(t.TradeNumber)
+                    ? $"{t.TradeDate:yyyyMMdd}|{t.Ticker}|{t.Quantity}|{t.Price}|{t.TotalAmount}"
+                    : t.TradeNumber)
+            );
 
             foreach (var t in importer.Transactions)
             {
-                if (!string.IsNullOrEmpty(t.TradeNumber) && existingNumbers.Contains(t.TradeNumber))
+                string key = string.IsNullOrEmpty(t.TradeNumber)
+                    ? $"{t.TradeDate:yyyyMMdd}|{t.Ticker}|{t.Quantity}|{t.Price}|{t.TotalAmount}"
+                    : t.TradeNumber;
+
+                if (existingKeys.Contains(key))
                     continue;
+
+                t.IsImported = true;
                 Transactions.Add(t);
-                if (!string.IsNullOrEmpty(t.TradeNumber))
-                    existingNumbers.Add(t.TradeNumber);
+                existingKeys.Add(key);
             }
 
             var grouped = importer.Transactions
@@ -120,28 +150,28 @@ namespace FinanceCore
                 var first = group.First();
                 string name = string.IsNullOrWhiteSpace(first.AssetName) ? first.Ticker : first.AssetName;
 
-                var existing = _assets.FirstOrDefault(a => a.Ticker == first.Ticker && a.Type == AssetType.Stock);
-                if (existing is Stock existingStock)
+                bool isBond = first.Ticker.StartsWith("SU", StringComparison.OrdinalIgnoreCase)
+                   || first.Ticker.StartsWith("RU000A", StringComparison.OrdinalIgnoreCase)
+                   || name.Contains("ОФЗ", StringComparison.OrdinalIgnoreCase)
+                   || name.Contains("облигац", StringComparison.OrdinalIgnoreCase)
+                   || name.Contains("купон", StringComparison.OrdinalIgnoreCase);
+
+                var existing = _assets.FirstOrDefault(a => a.Ticker == first.Ticker && (a.Type == AssetType.Stock || a.Type == AssetType.Bond));
+                if (existing != null)
                 {
-                    decimal totalQty = existingStock.Quantity + netQty;
-                    decimal totalCost = existingStock.PurchasePrice * existingStock.Quantity + avgPrice * netQty;
-                    existingStock.Quantity = totalQty;
-                    existingStock.PurchasePrice = totalQty > 0 ? totalCost / totalQty : 0;
-                    existingStock.CurrentPrice = existingStock.PurchasePrice;
+                    decimal totalQty = existing.Quantity + netQty;
+                    decimal totalCost = existing.PurchasePrice * existing.Quantity + avgPrice * netQty;
+                    existing.Quantity = totalQty;
+                    existing.PurchasePrice = totalQty > 0 ? totalCost / totalQty : 0;
+                    existing.CurrentPrice = existing.PurchasePrice;
                 }
                 else
                 {
-                    bool isBond = first.Ticker.StartsWith("RU000", StringComparison.OrdinalIgnoreCase);
-
                     AssetBase asset;
                     if (isBond)
-                    {
                         asset = new Bond(first.Ticker, name);
-                    }
                     else
-                    {
                         asset = new Stock(first.Ticker, name, "Разное");
-                    }
 
                     asset.Type = isBond ? AssetType.Bond : AssetType.Stock;
                     asset.Currency = first.Currency;
@@ -150,6 +180,7 @@ namespace FinanceCore
                     asset.CurrentPrice = avgPrice;
                     asset.YieldType = YieldType.Percent;
                     asset.ExpectedMonthlyYield = 0;
+                    asset.IsImported = true;
 
                     _assets.Add(asset);
                 }
@@ -171,7 +202,8 @@ namespace FinanceCore
                 Type = a.Type,
                 Currency = a.Currency,
                 YieldType = a.YieldType,
-                ExpectedMonthlyYield = a.ExpectedMonthlyYield
+                ExpectedMonthlyYield = a.ExpectedMonthlyYield,
+                IsImported = a.IsImported
             }).ToList();
 
             var json = JsonSerializer.Serialize(dtos, new JsonSerializerOptions { WriteIndented = true });
@@ -188,17 +220,21 @@ namespace FinanceCore
             _assets.Clear();
             foreach (var dto in dtos)
             {
-                var asset = new Stock(dto.Ticker, dto.Name, "Разное")
-                {
-                    CurrentPrice = dto.CurrentPrice,
-                    Quantity = dto.Quantity,
-                    PurchasePrice = dto.PurchasePrice,
-                    PurchaseDate = dto.PurchaseDate,
-                    Type = dto.Type,
-                    Currency = dto.Currency,
-                    YieldType = dto.YieldType,
-                    ExpectedMonthlyYield = dto.ExpectedMonthlyYield
-                };
+                AssetBase asset;
+                if (dto.Type == AssetType.Bond)
+                    asset = new Bond(dto.Ticker, dto.Name);
+                else
+                    asset = new Stock(dto.Ticker, dto.Name, "Разное");
+
+                asset.CurrentPrice = dto.CurrentPrice;
+                asset.Quantity = dto.Quantity;
+                asset.PurchasePrice = dto.PurchasePrice;
+                asset.PurchaseDate = dto.PurchaseDate;
+                asset.Type = dto.Type;
+                asset.Currency = dto.Currency;
+                asset.YieldType = dto.YieldType;
+                asset.ExpectedMonthlyYield = dto.ExpectedMonthlyYield;
+                asset.IsImported = dto.IsImported;
                 _assets.Add(asset);
             }
             OnPortfolioChanged();
@@ -230,5 +266,6 @@ namespace FinanceCore
         public Currency Currency { get; set; }
         public YieldType YieldType { get; set; }
         public decimal ExpectedMonthlyYield { get; set; }
+        public bool IsImported { get; set; }
     }
 }

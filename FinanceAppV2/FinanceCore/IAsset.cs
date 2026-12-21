@@ -15,5 +15,6 @@ namespace FinanceCore
         Currency Currency { get; set; }
         YieldType YieldType { get; set; }
         decimal ExpectedMonthlyYield { get; set; }
+        bool IsImported { get; set; }
     }
 }
