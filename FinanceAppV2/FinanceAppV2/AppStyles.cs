@@ -20,6 +20,12 @@
         public static readonly Color EditText = Color.FromArgb("#6FA8FF");
         public static readonly Color DeleteBackground = Color.FromArgb("#3A1F22");
         public static readonly Color DeleteText = Color.FromArgb("#FF6B6B");
+        public static readonly Color StockColor = Color.FromArgb("#4CAF50");
+        public static readonly Color BondColor = Color.FromArgb("#2196F3");
+        public static readonly Color CryptoColor = Color.FromArgb("#FF9800");
+        public static readonly Color RealEstateColor = Color.FromArgb("#9C27B0");
+        public static readonly Color DepositColor = Color.FromArgb("#A5D6A7");
+        public static readonly Color DividendColor = Color.FromArgb("#FFC107");
 
         public const double CardRadius = 14;
         public const double ButtonRadius = 8;

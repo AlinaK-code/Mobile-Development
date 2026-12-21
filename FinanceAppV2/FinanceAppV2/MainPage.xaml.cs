@@ -14,10 +14,19 @@ public partial class MainPage : ContentPage
         LoadRates();
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         UpdateUI();
+        try
+        {
+            await _myPortfolio.UpdatePricesAsync();
+            UpdateUI();
+        }
+        catch
+        {
+            await DisplayAlert("Не удалось обновить цены", "Проверьте подключение к интернету :(", "ОК");
+        }
     }
 
     private async void LoadRates()
@@ -77,6 +86,7 @@ public partial class MainPage : ContentPage
             UpdateUI();
         }
     }
+
     private async void OnAddAssetClicked(object sender, EventArgs e)
     {
         var addPage = new AddAssetPage();
@@ -105,6 +115,13 @@ public partial class MainPage : ContentPage
 
             SavePortfolio();
             UpdateUI();
+
+            try
+            {
+                await _myPortfolio.UpdatePricesAsync();
+                UpdateUI();
+            }
+            catch { }
 
             await DisplayAlert("Успех", $"Импортировано активов: {_myPortfolio.Assets.Count}, операций: {_myPortfolio.Transactions.Count}", "ОК");
         }
@@ -166,18 +183,37 @@ public partial class MainPage : ContentPage
                 _ => "Другое"
             };
 
-            decimal groupTotal = group.Sum(a => _myPortfolio.CurrencyService.ConvertToRub(a.TotalValue, a.Currency));
-
             var groupStack = new VerticalStackLayout { Spacing = 8 };
 
-            groupStack.Children.Add(new Label
+            decimal groupTotal = group.Sum(a => _myPortfolio.CurrencyService.ConvertToRub(a.TotalValue, a.Currency));
+            decimal groupProfit = group.Sum(a => (a.CurrentPrice - a.PurchasePrice) * a.Quantity);
+            decimal groupPurchaseTotal = group.Sum(a => a.PurchasePrice * a.Quantity);
+            decimal groupProfitPercent = groupPurchaseTotal > 0 ? groupProfit / groupPurchaseTotal * 100 : 0;
+
+            var groupHeader = new HorizontalStackLayout
+            {
+                Spacing = 10,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+
+            groupHeader.Children.Add(new Label
             {
                 Text = $"{groupTitle} — {groupTotal:N2} ₽",
                 FontSize = AppStyles.GroupTitleFontSize,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = AppStyles.TextPrimary,
-                Margin = new Thickness(0, 8, 0, 0)
+                TextColor = AppStyles.TextPrimary
             });
+
+            groupHeader.Children.Add(new Label
+            {
+                Text = $"{(groupProfit >= 0 ? "+" : "")}{groupProfit:N2} ₽ · {Math.Abs(groupProfitPercent):N2}%",
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = groupProfit >= 0 ? AppStyles.Positive : AppStyles.Negative,
+                VerticalOptions = LayoutOptions.Center
+            });
+
+            groupStack.Children.Add(groupHeader);
 
             foreach (var asset in group)
             {
@@ -194,11 +230,11 @@ public partial class MainPage : ContentPage
                 var grid = new Grid
                 {
                     ColumnDefinitions =
-                {
-                    new ColumnDefinition { Width = GridLength.Star },
-                    new ColumnDefinition { Width = GridLength.Auto },
-                    new ColumnDefinition { Width = GridLength.Auto }
-                },
+                    {
+                        new ColumnDefinition { Width = GridLength.Star },
+                        new ColumnDefinition { Width = GridLength.Auto },
+                        new ColumnDefinition { Width = GridLength.Auto }
+                    },
                     ColumnSpacing = 10
                 };
 
@@ -218,15 +254,27 @@ public partial class MainPage : ContentPage
                     TextColor = AppStyles.TextSecondary
                 });
 
-                var valueLabel = new Label
+                decimal profit = (asset.CurrentPrice - asset.PurchasePrice) * asset.Quantity;
+                decimal profitPercent = asset.PurchasePrice > 0 ? (asset.CurrentPrice - asset.PurchasePrice) / asset.PurchasePrice * 100 : 0;
+
+                var profitLabel = new Label
+                {
+                    Text = $"{(profit >= 0 ? "+" : "")}{profit:N2} ₽ · {Math.Abs(profitPercent):N2}%",
+                    FontSize = 11,
+                    TextColor = profit >= 0 ? AppStyles.Positive : AppStyles.Negative,
+                    HorizontalOptions = LayoutOptions.End
+                };
+
+                var valueStack = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+                valueStack.Children.Add(new Label
                 {
                     Text = $"{asset.TotalValue:N2} {asset.Currency}",
                     FontSize = AppStyles.CardValueFontSize,
                     FontAttributes = FontAttributes.Bold,
                     TextColor = AppStyles.TextPrimary,
-                    VerticalOptions = LayoutOptions.Center,
-                    Margin = new Thickness(8, 0, 8, 0)
-                };
+                    HorizontalOptions = LayoutOptions.End
+                });
+                valueStack.Children.Add(profitLabel);
 
                 var actionsStack = new HorizontalStackLayout
                 {
@@ -271,11 +319,10 @@ public partial class MainPage : ContentPage
                 actionsStack.Children.Add(deleteButton);
 
                 Grid.SetColumn(infoStack, 0);
-                Grid.SetColumn(valueLabel, 1);
+                Grid.SetColumn(valueStack, 1);
                 Grid.SetColumn(actionsStack, 2);
-
                 grid.Children.Add(infoStack);
-                grid.Children.Add(valueLabel);
+                grid.Children.Add(valueStack);
                 grid.Children.Add(actionsStack);
 
                 card.Content = grid;

@@ -10,6 +10,7 @@ namespace FinanceCore
     {
         private readonly List<IAsset> _assets = new List<IAsset>();
         public CurrencyService CurrencyService { get; } = new CurrencyService();
+        public MoexApiService MoexService { get; } = new MoexApiService();
         public List<Transaction> Transactions { get; } = new List<Transaction>();
 
         public event EventHandler? PortfolioChanged;
@@ -81,6 +82,59 @@ namespace FinanceCore
         {
             Transactions.Clear();
             OnPortfolioChanged();
+        }
+
+        public async Task UpdatePricesAsync()
+        {
+            var prices = await MoexService.LoadPricesAsync();
+            System.Diagnostics.Debug.WriteLine($"=== Цен получено: {prices.Count} ===");
+
+            foreach (var asset in _assets)
+            {
+                if (asset.Type != AssetType.Stock && asset.Type != AssetType.Bond) continue;
+                string ticker = asset.Ticker.Replace("@", "");
+
+                if (prices.TryGetValue(ticker, out var price))
+                {
+                    System.Diagnostics.Debug.WriteLine($"Обновлён {ticker}: {price}");
+                    asset.CurrentPrice = price;
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($"НЕ НАЙДЕН {ticker}");
+                }
+            }
+            OnPortfolioChanged();
+        }
+
+        public async Task<List<PaymentForecast>> LoadForecastAsync(DateTime from, DateTime to)
+        {
+            var result = new List<PaymentForecast>();
+            result.AddRange(await MoexService.LoadDividendsAsync(_assets, from, to));
+            result.AddRange(await MoexService.LoadCouponsAsync(_assets, from, to));
+
+            foreach (var asset in _assets)
+            {
+                if (asset.ExpectedMonthlyYield <= 0) continue;
+                if (asset.Type == AssetType.Stock || asset.Type == AssetType.Bond) continue;
+
+                decimal amount = asset.YieldType == YieldType.FixedAmount
+                    ? asset.ExpectedMonthlyYield
+                    : asset.TotalValue * (asset.ExpectedMonthlyYield / 100m);
+
+                for (var date = from.Date; date <= to.Date; date = date.AddMonths(1))
+                {
+                    result.Add(new PaymentForecast
+                    {
+                        Name = asset.Name,
+                        Type = asset.Type,
+                        Amount = CurrencyService.ConvertToRub(amount, asset.Currency),
+                        Date = date
+                    });
+                }
+            }
+
+            return result;
         }
 
         public decimal TotalValue => _assets.Sum(a => CurrencyService.ConvertToRub(a.TotalValue, a.Currency));
@@ -206,6 +260,9 @@ namespace FinanceCore
                 IsImported = a.IsImported
             }).ToList();
 
+            var transJson = JsonSerializer.Serialize(Transactions, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(path.Replace(".json", "_transactions.json"), transJson);
+
             var json = JsonSerializer.Serialize(dtos, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(path, json);
         }
@@ -215,6 +272,17 @@ namespace FinanceCore
             if (!File.Exists(path)) return;
             var json = File.ReadAllText(path);
             var dtos = JsonSerializer.Deserialize<List<AssetDto>>(json);
+            var transPath = path.Replace(".json", "_transactions.json");
+            if (File.Exists(transPath))
+            {
+                var transJson = File.ReadAllText(transPath);
+                var trans = JsonSerializer.Deserialize<List<Transaction>>(transJson);
+                if (trans != null)
+                {
+                    Transactions.Clear();
+                    Transactions.AddRange(trans);
+                }
+            }
             if (dtos == null) return;
 
             _assets.Clear();

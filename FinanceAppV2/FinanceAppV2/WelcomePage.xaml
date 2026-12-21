@@ -17,6 +17,11 @@
                FontAttributes="Bold"
                HorizontalOptions="Center" />
 
-        <ActivityIndicator IsRunning="True" Color="{x:Static local:AppStyles.Accent}" HeightRequest="50" />
+        <ActivityIndicator IsRunning="True"
+                   Color="{x:Static local:AppStyles.Accent}"
+                   WidthRequest="40"
+                   HeightRequest="40"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
     </VerticalStackLayout>
 </ContentPage>

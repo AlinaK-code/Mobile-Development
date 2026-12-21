@@ -1,18 +1,44 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FinanceAppV2"
              x:Class="FinanceAppV2.CalendarPage"
              Title="Календарь"
-             BackgroundColor="#F5F6F8">
+             BackgroundColor="{x:Static local:AppStyles.Background}">
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
-            <Label Text="Прогноз выплат на месяц" FontSize="20" FontAttributes="Bold" TextColor="Black" />
+        <VerticalStackLayout Padding="20" Spacing="16">
 
-            <VerticalStackLayout x:Name="ForecastContainer" Spacing="10">
-                <Label Text="Нет данных для прогноза." TextColor="Gray" HorizontalOptions="Center" />
+            <Label Text="Будущие выплаты"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="{x:Static local:AppStyles.TextPrimary}" />
+
+            <Label x:Name="TotalForecastLabel"
+                   Text="0 ₽ за год"
+                   FontSize="16"
+                   TextColor="{x:Static local:AppStyles.TextSecondary}" />
+
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1"
+                    Stroke="{x:Static local:AppStyles.Border}"
+                    BackgroundColor="{x:Static local:AppStyles.Surface}"
+                    Padding="16"
+                    HeightRequest="260">
+                <GraphicsView x:Name="ForecastChartView"
+                              Drawable="{Binding ChartDrawable}" />
+            </Border>
+
+            <HorizontalStackLayout x:Name="LegendContainer" Spacing="16" />
+            <ActivityIndicator x:Name="LoadingIndicator"
+                   IsRunning="False"
+                   IsVisible="False"
+                   Color="{x:Static local:AppStyles.Accent}"
+                   WidthRequest="40"
+                   HeightRequest="40"
+                   HorizontalOptions="Center" />
+            <VerticalStackLayout x:Name="ForecastContainer" Spacing="12">
             </VerticalStackLayout>
 
-            <Label x:Name="TotalForecastLabel" Text="Итого за месяц: 0 ₽" FontSize="18" FontAttributes="Bold" TextColor="Black" Margin="0,10,0,0"/>
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>  
+</ContentPage>
