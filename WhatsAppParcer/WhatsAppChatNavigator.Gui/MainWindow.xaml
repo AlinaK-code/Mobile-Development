@@ -11,7 +11,6 @@
         <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility"/>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 
-        <!-- Светлая палитра -->
         <SolidColorBrush x:Key="BgDeep"      Color="#F0F2F5"/>
         <SolidColorBrush x:Key="BgPanel"     Color="#FFFFFF"/>
         <SolidColorBrush x:Key="BgCard"      Color="#F7F9FB"/>
@@ -23,7 +22,6 @@
         <SolidColorBrush x:Key="TextMuted"   Color="#6B7785"/>
         <SolidColorBrush x:Key="BorderSoft"  Color="#DCE3EA"/>
 
-        <!-- Акцентная кнопка -->
         <Style x:Key="AccentButton" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource AccentDark}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -58,7 +56,6 @@
             </Setter>
         </Style>
 
-        <!-- Поле поиска -->
         <Style x:Key="SearchBox" TargetType="TextBox">
             <Setter Property="Background" Value="{StaticResource BgCard}"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
@@ -89,12 +86,12 @@
             </Setter>
         </Style>
 
-        <!-- Список (участники / медиа) -->
         <Style x:Key="SideList" TargetType="ListBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="4"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ListBoxItem">
@@ -126,7 +123,6 @@
             </Setter>
         </Style>
 
-        <!-- Заголовок секции -->
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
             <Setter Property="FontSize" Value="11"/>
@@ -141,7 +137,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ВЕРХНЯЯ ПАНЕЛЬ: кнопка + поиск -->
         <Border Grid.Row="0"
                 Background="{StaticResource BgPanel}"
                 BorderBrush="{StaticResource BorderSoft}"
@@ -167,7 +162,6 @@
             </Grid>
         </Border>
 
-        <!-- ОСНОВНАЯ ОБЛАСТЬ -->
         <Grid Grid.Row="1" Margin="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="280"/>
@@ -177,7 +171,6 @@
                 <ColumnDefinition Width="340"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ЛЕВАЯ ПАНЕЛЬ -->
             <Border Grid.Column="0"
                     Background="{StaticResource BgPanel}"
                     CornerRadius="12"
@@ -203,7 +196,6 @@
                     Background="{StaticResource BorderSoft}"
                     HorizontalAlignment="Center"/>
 
-            <!-- ЦЕНТР: сообщения -->
             <Border Grid.Column="2"
                     Background="{StaticResource BgPanel}"
                     CornerRadius="12"
@@ -211,6 +203,7 @@
                 <ListBox x:Name="MessagesListBox"
                          Background="Transparent"
                          BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.IsVirtualizing="True"
                          VirtualizingPanel.VirtualizationMode="Recycling"
                          ScrollViewer.CanContentScroll="True"
@@ -245,17 +238,39 @@
 
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Border CornerRadius="10" Padding="12,9" Margin="6,4"
+                            <Border CornerRadius="10" Padding="12,9" Margin="6,4,6,8"
                                     Background="{StaticResource BgCard}"
-                                    MaxWidth="720"
-                                    HorizontalAlignment="Left"
+                                    HorizontalAlignment="Stretch"
                                     BorderBrush="{StaticResource BorderSoft}"
                                     BorderThickness="1">
+                                <Border.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="В избранное"
+                                                  Click="AddToFavoritesMenuItem_Click"/>
+                                        <MenuItem Header="Скрыть"
+                                                  Click="HideMessageMenuItem_Click"/>
+                                    </ContextMenu>
+                                </Border.ContextMenu>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Author}"
-                                               Foreground="{StaticResource AccentDark}"
-                                               FontWeight="SemiBold"
-                                               FontSize="13"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Author}"
+                                                   Foreground="{StaticResource AccentDark}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="13"/>
+
+                                        <TextBlock Grid.Column="1"
+                                                   Text="♥"
+                                                   Foreground="#E5484D"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVisibility}}"/>
+                                    </Grid>
 
                                     <TextBlock Text="↪ Переслано"
                                                Foreground="{StaticResource TextMuted}"
@@ -296,22 +311,52 @@
                     Background="{StaticResource BorderSoft}"
                     HorizontalAlignment="Center"/>
 
-            <!-- ПРАВАЯ ПАНЕЛЬ: предпросмотр -->
             <Border Grid.Column="4"
                     Background="{StaticResource BgPanel}"
                     CornerRadius="12"
                     Padding="6">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="ПРЕДПРОСМОТР"
+                    <TextBlock DockPanel.Dock="Top" Text="ИЗБРАННОЕ"
                                Style="{StaticResource SectionHeader}"/>
-                    <Border Background="{StaticResource BgCard}"
-                            CornerRadius="10"
-                            Padding="8"
-                            Margin="6"
-                            BorderBrush="{StaticResource BorderSoft}"
-                            BorderThickness="1">
-                        <ContentControl x:Name="PreviewHost"/>
-                    </Border>
+                    <ListBox DockPanel.Dock="Top"
+                             x:Name="FavoritesListBox"
+                             Style="{StaticResource SideList}"
+                             MaxHeight="260"
+                             SelectionChanged="FavoritesListBox_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="Transparent">
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Убрать из избранного"
+                                                      Click="RemoveFromFavoritesMenuItem_Click"/>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis"/>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock DockPanel.Dock="Top" Text="СКРЫТЫЕ"
+                               Style="{StaticResource SectionHeader}"/>
+                    <ListBox x:Name="HiddenListBox"
+                             Style="{StaticResource SideList}"
+                             SelectionChanged="HiddenListBox_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="Transparent">
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Показать (убрать из скрытых)"
+                                                      Click="ShowHiddenMessageMenuItem_Click"/>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis"/>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </DockPanel>
             </Border>
         </Grid>

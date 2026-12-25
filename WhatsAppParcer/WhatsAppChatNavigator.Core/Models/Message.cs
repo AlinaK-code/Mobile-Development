@@ -3,6 +3,7 @@
 public sealed class Message
 {
     public int Index { get; init; }
+    public bool IsFavorite { get; set; }
     public DateTimeOffset Timestamp { get; init; }
     public string Author { get; init; } = "";
     public string Text { get; init; } = "";

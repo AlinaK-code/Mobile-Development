@@ -16,11 +16,18 @@ public partial class MainWindow : Window
     private Chat? currentChat;
     private ChatSearchService? searchService;
     private NavigationService? navigationService;
+    private readonly ChatStateService stateService = new();
+    private ChatUserState? currentState;
+    private string? currentSourceKey;
 
     public MainWindow()
     {
         InitializeComponent();
-        Closing += (_, _) => SaveSessionState();
+        Closing += (_, _) =>
+        {
+            stateService.Save();
+            SaveSessionState();
+        };
     }
 
     private async void ChooseArchiveOrTxtButton_Click(object sender, RoutedEventArgs e)
@@ -38,6 +45,8 @@ public partial class MainWindow : Window
         {
             var selectedPath = dialog.FileName;
             var extension = Path.GetExtension(selectedPath).ToLowerInvariant();
+
+            currentSourceKey = Path.GetFullPath(selectedPath).ToLowerInvariant();
 
             string folderToLoad;
             if (extension == ".txt")
@@ -88,9 +97,15 @@ public partial class MainWindow : Window
             searchService = new ChatSearchService(currentChat);
             navigationService = new NavigationService(currentChat);
 
+            var chatKey = currentSourceKey ?? BuildChatKey(currentChat);
+            currentState = stateService.GetOrCreate(chatKey);
+            SyncFavoritesToMessages();
+
             ParticipantsListBox.ItemsSource = currentChat.Participants;
             MediaListBox.ItemsSource = searchService.MessagesWithMedia();
-            MessagesListBox.ItemsSource = currentChat.Messages;
+
+            ApplyFilters();
+            RefreshSidePanels();
 
             Title = $"Навигатор по чату WhatsApp — {currentChat.Info.ChatName} " +
                     $"({currentChat.Info.MessageCount} сообщений)";
@@ -99,6 +114,24 @@ public partial class MainWindow : Window
         {
             MessageBox.Show($"Не удалось загрузить чат:\n{exception.Message}",
                 "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private static string BuildChatKey(Chat chat)
+    {
+        var chatName = chat.Info.ChatName ?? "";
+        var txtFileName = Path.GetFileName(chat.Info.TxtFilePath);
+        return $"{chatName}|{txtFileName}".ToLowerInvariant();
+    }
+
+    private void SyncFavoritesToMessages()
+    {
+        if (currentChat is null || currentState is null)
+            return;
+
+        foreach (var message in currentChat.Messages)
+        {
+            message.IsFavorite = currentState.FavoriteIndices.Contains(message.Index);
         }
     }
 
@@ -122,19 +155,128 @@ public partial class MainWindow : Window
         var selectedAuthorKey = selectedParticipant?.Identifier;
 
         var query = new ChatSearchQuery(Text: searchText, Author: selectedAuthorKey);
-        MessagesListBox.ItemsSource = searchService.Search(query);
+        IReadOnlyList<Message> found = searchService.Search(query);
+
+        if (currentState is not null && currentState.HiddenIndices.Count > 0)
+        {
+            found = found.Where(m => !currentState.HiddenIndices.Contains(m.Index)).ToList();
+        }
+
+        MessagesListBox.ItemsSource = found;
     }
 
     private void MediaListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (MediaListBox.SelectedItem is Message message)
-            PreviewHost.Content = new MediaPreviewControl(message);
+        {
+            var target = MessagesListBox.Items.OfType<Message>()
+                .FirstOrDefault(m => m.Index == message.Index);
+            if (target is not null)
+            {
+                MessagesListBox.SelectedItem = target;
+                MessagesListBox.ScrollIntoView(target);
+            }
+        }
     }
 
     private void MessagesListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (MessagesListBox.SelectedItem is Message message && message.Attachments.Count > 0)
-            PreviewHost.Content = new MediaPreviewControl(message);
+    }
+
+    private void AddToFavoritesMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem menuItem || menuItem.DataContext is not Message message)
+            return;
+        if (currentState is null)
+            return;
+
+        currentState.FavoriteIndices.Add(message.Index);
+        message.IsFavorite = true;
+        stateService.Save();
+        RefreshSidePanels();
+        MessagesListBox.Items.Refresh();
+    }
+
+    private void HideMessageMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem menuItem || menuItem.DataContext is not Message message)
+            return;
+        if (currentState is null)
+            return;
+
+        currentState.HiddenIndices.Add(message.Index);
+        stateService.Save();
+        RefreshSidePanels();
+        ApplyFilters();
+    }
+
+    private void RemoveFromFavoritesMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem menuItem || menuItem.DataContext is not Message message)
+            return;
+        if (currentState is null)
+            return;
+
+        currentState.FavoriteIndices.Remove(message.Index);
+        message.IsFavorite = false;
+        stateService.Save();
+        RefreshSidePanels();
+        MessagesListBox.Items.Refresh();
+    }
+
+    private void ShowHiddenMessageMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem menuItem || menuItem.DataContext is not Message message)
+            return;
+        if (currentState is null)
+            return;
+
+        currentState.HiddenIndices.Remove(message.Index);
+        stateService.Save();
+        RefreshSidePanels();
+        ApplyFilters();
+    }
+
+    private void FavoritesListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FavoritesListBox.SelectedItem is Message message)
+        {
+            var target = MessagesListBox.Items.OfType<Message>()
+                .FirstOrDefault(m => m.Index == message.Index);
+            if (target is not null)
+            {
+                MessagesListBox.SelectedItem = target;
+                MessagesListBox.ScrollIntoView(target);
+            }
+        }
+    }
+
+    private void HiddenListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (HiddenListBox.SelectedItem is Message message)
+        {
+            var target = MessagesListBox.Items.OfType<Message>()
+                .FirstOrDefault(m => m.Index == message.Index);
+            if (target is not null)
+            {
+                MessagesListBox.SelectedItem = target;
+                MessagesListBox.ScrollIntoView(target);
+            }
+        }
+    }
+
+    private void RefreshSidePanels()
+    {
+        if (currentChat is null || currentState is null)
+            return;
+
+        FavoritesListBox.ItemsSource = currentChat.Messages
+            .Where(m => currentState.FavoriteIndices.Contains(m.Index))
+            .ToList();
+
+        HiddenListBox.ItemsSource = currentChat.Messages
+            .Where(m => currentState.HiddenIndices.Contains(m.Index))
+            .ToList();
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -193,6 +335,8 @@ public partial class MainWindow : Window
             "Нажмите «Выбрать архив или файл чата» и укажите .zip или _chat.txt.\n\n" +
             "Поддерживается форматирование WhatsApp:\n" +
             "*жирный*, _курсив_, ~зачёркнутый~, ```моноширинный```.\n\n" +
+            "Правая кнопка мыши по сообщению — добавить в избранное или скрыть.\n" +
+            "В разделах «Избранное» и «Скрытые» правая кнопка мыши — убрать из списка.\n\n" +
             "Горячие клавиши:\n" +
             "F1 — справка\n" +
             "F3 — фокус на поиск\n" +
