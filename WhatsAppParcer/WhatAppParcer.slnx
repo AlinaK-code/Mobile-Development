@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="WhatsAppChatNavigator.Cli/WhatsAppChatNavigator.Cli.csproj" />
+  <Project Path="WhatsAppChatNavigator.Core/WhatsAppChatNavigator.Core.csproj" />
+  <Project Path="WhatsAppChatNavigator.Gui/WhatsAppChatNavigator.Gui.csproj" />
+</Solution>
